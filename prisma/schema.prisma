@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int                @id @default(autoincrement())
+  chatMessages  ChatMessage[]
+  name          String
+  email         String             @unique
+  password      String
+  progress      Progress[]
+  entries       LeaderboardEntry[]
+  image         String?
+  emailVerified DateTime?
+  createdAt     DateTime           @default(now())
+}
+
+model Progress {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+  wpm       Int
+  accuracy  Int
+  score     Int
+  createdAt DateTime @default(now())
+}
+
+model LeaderboardEntry {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+  wpm       Int
+  accuracy  Int
+  createdAt DateTime @default(now())
+}
+
+model ChatMessage {
+  id        Int      @id @default(autoincrement())
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    Int?
+  author    String
+  text      String
+  createdAt DateTime @default(now())
+}
